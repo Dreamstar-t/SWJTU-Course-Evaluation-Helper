@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>交大课程评价助手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#163747;font:15px/1.65 "Microsoft YaHei UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+article{background:white;border:1px solid #dbe6e9;border-radius:20px;width:min(875px,100%);display:grid;grid-template-columns:36% 64%;overflow:hidden;box-shadow:0 18px 60px #1839520d}
+aside{background:#11384a;color:white;position:relative;overflow:hidden;padding:40px 30px;display:flex;flex-direction:column}
+small{letter-spacing:1px;font-weight:600;font-size:12px;color:#ace2d6}h1{font-size:30px;line-height:1.4;margin:24px 0 4px;font-weight:650}aside p{color:#c9dce3;margin-top:10px;font-size:14px}
+aside svg{width:100%;margin:auto 0 8px}main{padding:36px 38px}h2{margin:0 0 9px;font-size:23px}p{margin:0 0 21px;color:#56707c}label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.mode{border:1.5px solid #d8e3e7;padding:15px 16px;border-radius:11px;margin-bottom:12px}.mode:has(input:checked){background:#effaf6;border-color:#17836c}
+input{width:17px;height:17px;margin:4px 0;flex-shrink:0;accent-color:#09785f}b{font-size:16px}.detail{font-size:13px;color:#536e76;display:block;margin-top:4px}
+.agree{font-size:13.5px;line-height:1.6;margin:18px 0 20px;gap:9px}.agree input{margin-top:2px}button{border:none;background:#08745f;color:white;padding:13px 16px;width:100%;border-radius:9px;font:600 16px "Microsoft YaHei UI";cursor:pointer}button:hover{background:#096251}button:disabled{background:#d9e4e5;color:#51656c;cursor:default}footer{font-size:12px;margin-top:14px;color:#657880;text-align:center}
+@media(max-width:700px){aside{display:none}article{display:block}main{padding:26px}}@media(max-height:550px){main{padding:22px 30px}p,.mode{margin-bottom:10px}.mode{padding:10px 15px}}
+#extra{display:grid;gap:7px;margin-top:13px}#extra label{display:grid;font-size:13px;font-weight:600;gap:4px}#extra input{font:14px "Microsoft YaHei UI";padding:8px 10px;width:100%;height:37px;border:1px solid #c7d6dc;border-radius:6px;margin:0;color:#153747}#extra input:focus{outline:2px solid #12816c}.agree{margin:14px 0}.mode{padding:11px 14px}main{padding:25px 34px}main p{margin-bottom:14px}</style>
+<article>
+<aside><small>西南交通大学　/　非官方工具</small><h1>课程评价助手</h1><p>在扬华学堂登录后，按课程列表依次填写。随时可以暂停核对。</p>
+<svg viewBox="0 0 248 161" fill="none" aria-hidden="true" stroke="#8bd6c3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="187" cy="41" r="29" fill="#e0ba67" stroke="none"/><path d="M0 93L58 43L144 127M100 112L165 67L244 128M0 125L57 81L102 125" stroke="#417180"/>
+<path d="M3 101H245M3 109H245M17 109V149M230 109V149M15 142Q69 78 125 142Q178 78 231 142M125 142V149M6 149H243"/>
+<path fill="#90d5bc" d="M45 94V76Q45 59 65 59H147Q165 59 181 72L205 88Q209 95 200 95H45Z"/>
+<path d="M61 72H138M156 71L179 84" stroke="#143c4c" stroke-width="6"/><path d="M23 72H34M10 84H33" stroke="#86b3c4"/></svg>
+<small>扬华学堂适配版　·　1.0</small></aside>
+<main><h2>选择本次填写方式</h2><p>仅处理当前学期已开放的课程评价。</p>
+<label class="mode"><input type="radio" name="mode" id="batch" checked><span><b>全部课程最高分并自动提交</b><span class="detail">按页面分值逐题选择。提交后可能无法修改，遇到需要本人回答的题目会暂停。</span></span></label>
+<label class="mode"><input type="radio" name="mode" id="review"><span><b>逐门核对，手动提交</b><span class="detail">每门课程填完后暂停，可调整答案，再用网页按钮提交。</span></span></label>
+<div id="extra"><label>所有课程共用 · 最满意的方面<input id="good" type="text" maxlength="100" value="课程内容安排有条理，老师讲解清晰，重点突出。"></label><label>最需要改进的方面<input id="improve" type="text" maxlength="100" value="无"></label></div>
+<label class="agree"><input type="checkbox" id="allow"><span id="notice">我确认这些评分和评语符合我的实际体验，并同意本次批量提交。</span></label>
+<button id="go" disabled>登录扬华学堂并开始　→</button>
+<footer>登录由学校网站处理。助手不保存密码，关闭窗口即结束本次会话。</footer></main></article>
+<script>
+const $=id=>document.getElementById(id);
+function update(){ $('go').disabled=!$('allow').checked || !$('good').value.trim() || !$('improve').value.trim(); }
+document.querySelectorAll('input[name=mode]').forEach(el=>el.onchange=()=>{ $('allow').checked=false;$('notice').textContent=$('batch').checked?'我确认这些评分符合我的实际体验，并同意本次批量提交。':'我将逐门核对答案，并自行决定是否提交。';update(); });
+$('allow').onchange=update; $('good').oninput=$('improve').oninput=()=>{$('allow').checked=false;update()};
+$('go').onclick=()=>{if(!$('allow').checked)return;$('go').disabled=true;window.chrome.webview.postMessage(JSON.stringify({auto:$('batch').checked,comments:[$('good').value.trim(),$('improve').value.trim()]}));};
+</script></html>

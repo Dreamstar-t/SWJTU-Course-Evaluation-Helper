@@ -1,0 +1,11 @@
+*.exe
+*.dll
+*.pdb
+*.log
+*.zip
+TestProfile/
+.vs/
+obj/
+bin/
+home-test.png
+test-error.txt
