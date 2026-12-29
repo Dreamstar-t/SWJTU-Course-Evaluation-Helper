@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>离线模拟 · 无网络连接</title>
+<style>body{font:16px sans-serif;padding:30px}th,td{padding:4px}label,input,button{margin:8px}section{margin:16px}</style>
+<main></main><script>
+const main=document.querySelector('main'),base='/study/teach/evaluation/stu-evaluation-';
+const courses=['示例课一','示例课二','尚未开放','已评课程'];
+const wait=100;
+let completed=[3],section=0,count=0,submitted=0,attempts=0;
+function view(p){location.hash=base+p;}
+function table(){
+ view('course');main.innerHTML='<h1>课程评价</h1><input placeholder="请选择学期" value="2026-2027第1学期"><table><thead><tr>'+
+ ['序号','问卷类型','学期','选课编号','课程代码','课程名称','教学班号','教师姓名','开始时间','结束时间','是否开启','操作'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+ courses.map((name,i)=>'<tr>'+[i+1,'课程评价','2026-2027第1学期','B0'+i,'TEST00'+i,name,'1','示例教师','2026-10-01','2027-02-01',i===2?'未开放':'已开放',completed.includes(i)?'已完成':'<button onclick="start('+i+')"><span>评 价</span></button>'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table><button onclick="throw new Error(1)">已完成全部评价，查看成绩</button>';
+}
+function start(i){
+ if(i>1||completed.includes(i))throw Error('invalid course');
+ section=i; count=0;view('paper');
+ main.innerHTML='<h2>本科课程学生学习体验调查</h2><div>学期：2026-2027第1学期 选课编号： B0'+i+' 课程名称： '+courses[i]+' 课程代码：TEST00'+i+' 教学班号：1 当前填写进度：<span id="cnt">0/12</span></div><div id="qs"></div><button id="send" onclick="submitTest()">提交问卷</button>'; add();
+}
+function add(){
+ if(count>=12)return;
+ const n=count,box=document.createElement('section');document.getElementById('qs').append(box);
+ function advance(){if(count!==n)return;count++;document.getElementById('cnt').textContent=count+'/12';add();}
+ if(n<10){
+   let order=[1,2,3,4,5];if(n%2===0)order.reverse();
+   box.innerHTML=(n+1)+'. 样例评分（占总分的10%）<div role="radiogroup" class="el-radio-group">'+order.map((score,i)=>'<label class="el-radio is-disabled" role="radio" aria-disabled="true"><input type="radio" name="r'+n+'" value="'+score+'" disabled><span>'+String.fromCharCode(i+65)+'. '+['','完全不符合','基本不符合','基本符合','符合','完全符合'][score]+' （分值：'+score+'分）</span></label>').join('')+'</div>';
+   box.onchange=e=>{if(+e.target.value!==5)throw Error('score');e.target.closest('label').classList.add('is-checked');advance()};
+ }else{
+   box.innerHTML=(n===10?'11. 你认为该课程哪个方面你最满意？':'12. 你认为该课程哪个方面最需要改进？')+'（占总分的0%）<div><textarea placeholder="请输入" disabled maxlength="100"></textarea></div>';
+   box.oninput=e=>{if(e.target.value.trim())advance()};
+ }
+ setTimeout(()=>box.querySelectorAll('input,textarea,label').forEach(e=>{e.disabled=false;e.classList.remove('is-disabled');e.removeAttribute('aria-disabled')}),wait);
+}
+function submitTest(){
+ attempts++;
+ if(count!==12||document.querySelectorAll('input:checked[value="5"]').length!==10||document.querySelectorAll('textarea')[1].value!=='无'||document.querySelectorAll('textarea')[0].value.length<2)throw Error('validation');
+ let m=document.createElement('div');m.className='el-message-box';m.setAttribute('role','dialog');m.innerHTML='<div>确认提交本次问卷？提交后无法修改。</div><button>取消</button><button id="ok">确定</button>';main.append(m);
+ document.getElementById('ok').onclick=()=>{m.remove();completed.push(section);submitted++;table()};
+} table();
+</script></html>
